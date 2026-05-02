@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CMJ 3D Athlete Profile</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #f7f7f8;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .header {
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: 28px;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+    }
+    .control-row {
+      margin: 16px 0 18px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+    }
+    input[type="range"] {
+      width: 100%;
+      margin-top: 8px;
+    }
+    .unit {
+      color: var(--muted);
+      font-weight: 400;
+    }
+    #plot {
+      width: 100%;
+      height: 700px;
+    }
+    .footer {
+      margin-top: 18px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      #plot {
+        height: 560px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <h1>CMJ 3D: Athlete Profile</h1>
+      <p class="subtitle">
+        Interactive 3D chart based on three CMJ variables:
+        <strong>Countermovement Depth (CMD)</strong>,
+        <strong>Peak Braking Velocity (PBV)</strong>, and
+        <strong>Jump Height (JH)</strong>.
+      </p>
+    </div>
+
+    <div class="grid">
+      <aside class="card">
+        <h2 style="font-size:18px;margin:0 0 8px;">Athlete Data</h2>
+
+        <div class="control-row">
+          <label for="athleteName">Athlete name</label>
+          <input id="athleteName" type="text" value="Athlete A">
+        </div>
+
+        <div class="control-row">
+          <label for="cmd">Countermovement Depth (CMD) <span class="unit">[m]</span></label>
+          <input id="cmd" type="number" min="-0.48" max="-0.12" step="0.001" value="-0.31">
+          <input id="cmdRange" type="range" min="-0.48" max="-0.12" step="0.001" value="-0.31">
+        </div>
+
+        <div class="control-row">
+          <label for="pbv">Peak Braking Velocity (PBV) <span class="unit">[m/s]</span></label>
+          <input id="pbv" type="number" min="-2.25" max="-0.65" step="0.01" value="-1.3">
+          <input id="pbvRange" type="range" min="-2.25" max="-0.65" step="0.01" value="-1.3">
+        </div>
+
+        <div class="control-row">
+          <label for="jh">Jump Height (JH) <span class="unit">[m]</span></label>
+          <input id="jh" type="number" min="0.18" max="0.62" step="0.001" value="0.34">
+          <input id="jhRange" type="range" min="0.18" max="0.62" step="0.001" value="0.34">
+        </div>
+      </aside>
+
+      <main class="card">
+        <div id="plot"></div>
+      </main>
+    </div>
+
+    <p class="footer">
+      Dashed lines indicate the selected median reference values:
+      CMD = -0.31 m, PBV = -1.3 m/s, JH = 0.34 m.
+    </p>
+  </div>
+
+<script>
+const ref = [{"id": "REF-01", "cmd": -0.205, "pbv": -1.78, "jh": 0.4}, {"id": "REF-02", "cmd": -0.178, "pbv": -1.77, "jh": 0.354}, {"id": "REF-03", "cmd": -0.189, "pbv": -1.8, "jh": 0.406}, {"id": "REF-04", "cmd": -0.196, "pbv": -1.71, "jh": 0.447}, {"id": "REF-05", "cmd": -0.179, "pbv": -1.73, "jh": 0.379}, {"id": "REF-06", "cmd": -0.232, "pbv": -1.71, "jh": 0.435}, {"id": "REF-07", "cmd": -0.199, "pbv": -1.77, "jh": 0.428}, {"id": "REF-08", "cmd": -0.247, "pbv": -1.81, "jh": 0.408}, {"id": "REF-09", "cmd": -0.172, "pbv": -1.79, "jh": 0.439}, {"id": "REF-10", "cmd": -0.192, "pbv": -1.61, "jh": 0.339}, {"id": "REF-11", "cmd": -0.212, "pbv": -2.12, "jh": 0.492}, {"id": "REF-12", "cmd": -0.249, "pbv": -2.01, "jh": 0.604}, {"id": "REF-13", "cmd": -0.209, "pbv": -2.07, "jh": 0.62}, {"id": "REF-14", "cmd": -0.262, "pbv": -1.87, "jh": 0.526}, {"id": "REF-15", "cmd": -0.226, "pbv": -1.7, "jh": 0.559}, {"id": "REF-16", "cmd": -0.219, "pbv": -1.73, "jh": 0.561}, {"id": "REF-17", "cmd": -0.25, "pbv": -1.98, "jh": 0.542}, {"id": "REF-18", "cmd": -0.214, "pbv": -1.9, "jh": 0.62}, {"id": "REF-19", "cmd": -0.256, "pbv": -2.05, "jh": 0.601}, {"id": "REF-20", "cmd": -0.185, "pbv": -1.76, "jh": 0.597}, {"id": "REF-21", "cmd": -0.254, "pbv": -1.62, "jh": 0.466}, {"id": "REF-22", "cmd": -0.317, "pbv": -1.43, "jh": 0.405}, {"id": "REF-23", "cmd": -0.299, "pbv": -1.55, "jh": 0.48}, {"id": "REF-24", "cmd": -0.277, "pbv": -1.5, "jh": 0.593}, {"id": "REF-25", "cmd": -0.28, "pbv": -1.71, "jh": 0.503}, {"id": "REF-26", "cmd": -0.327, "pbv": -1.43, "jh": 0.437}, {"id": "REF-27", "cmd": -0.302, "pbv": -1.47, "jh": 0.448}, {"id": "REF-28", "cmd": -0.309, "pbv": -1.93, "jh": 0.5}, {"id": "REF-29", "cmd": -0.318, "pbv": -1.53, "jh": 0.53}, {"id": "REF-30", "cmd": -0.301, "pbv": -1.55, "jh": 0.5}, {"id": "REF-31", "cmd": -0.265, "pbv": -1.44, "jh": 0.505}, {"id": "REF-32", "cmd": -0.332, "pbv": -1.44, "jh": 0.475}, {"id": "REF-33", "cmd": -0.261, "pbv": -1.61, "jh": 0.602}, {"id": "REF-34", "cmd": -0.311, "pbv": -1.31, "jh": 0.456}, {"id": "REF-35", "cmd": -0.407, "pbv": -1.3, "jh": 0.286}, {"id": "REF-36", "cmd": -0.344, "pbv": -0.95, "jh": 0.3}, {"id": "REF-37", "cmd": -0.466, "pbv": -0.97, "jh": 0.236}, {"id": "REF-38", "cmd": -0.408, "pbv": -1.21, "jh": 0.278}, {"id": "REF-39", "cmd": -0.335, "pbv": -1.29, "jh": 0.308}, {"id": "REF-40", "cmd": -0.346, "pbv": -1.18, "jh": 0.289}, {"id": "REF-41", "cmd": -0.387, "pbv": -1.32, "jh": 0.314}, {"id": "REF-42", "cmd": -0.429, "pbv": -0.94, "jh": 0.227}, {"id": "REF-43", "cmd": -0.317, "pbv": -1.05, "jh": 0.356}, {"id": "REF-44", "cmd": -0.432, "pbv": -1.12, "jh": 0.266}, {"id": "REF-45", "cmd": -0.324, "pbv": -1.85, "jh": 0.597}, {"id": "REF-46", "cmd": -0.361, "pbv": -1.27, "jh": 0.48}, {"id": "REF-47", "cmd": -0.378, "pbv": -1.64, "jh": 0.445}, {"id": "REF-48", "cmd": -0.374, "pbv": -1.58, "jh": 0.576}, {"id": "REF-49", "cmd": -0.4, "pbv": -1.49, "jh": 0.398}, {"id": "REF-50", "cmd": -0.393, "pbv": -1.5, "jh": 0.504}, {"id": "REF-51", "cmd": -0.334, "pbv": -1.56, "jh": 0.46}, {"id": "REF-52", "cmd": -0.365, "pbv": -1.46, "jh": 0.497}, {"id": "REF-53", "cmd": -0.332, "pbv": -0.85, "jh": 0.18}, {"id": "REF-54", "cmd": -0.288, "pbv": -0.82, "jh": 0.215}, {"id": "REF-55", "cmd": -0.301, "pbv": -0.66, "jh": 0.18}, {"id": "REF-56", "cmd": -0.319, "pbv": -1.03, "jh": 0.267}, {"id": "REF-57", "cmd": -0.306, "pbv": -0.96, "jh": 0.251}, {"id": "REF-58", "cmd": -0.326, "pbv": -1.36, "jh": 0.263}, {"id": "REF-59", "cmd": -0.303, "pbv": -1.16, "jh": 0.269}, {"id": "REF-60", "cmd": -0.291, "pbv": -1.23, "jh": 0.271}];
+
+const refTrace = {
+  type: "scatter3d",
+  mode: "markers",
+  name: "Reference data / example cloud",
+  x: ref.map(d => d.cmd),
+  y: ref.map(d => d.pbv),
+  z: ref.map(d => d.jh),
+  text: ref.map(d => `${d.id}<br>CMD: ${d.cmd} m<br>PBV: ${d.pbv} m/s<br>JH: ${d.jh} m`),
+  hovertemplate: "%{text}<extra></extra>",
+  marker: {
+    size: 5,
+    opacity: 0.58
+  }
+};
+
+const athleteTrace = {
+  type: "scatter3d",
+  mode: "markers+text",
+  name: "Athlete",
+  x: [-0.31],
+  y: [-1.3],
+  z: [0.34],
+  text: ["Athlete A"],
+  textposition: "top center",
+  hovertemplate: "<b>%{text}</b><br>CMD: %{x:.3f} m<br>PBV: %{y:.2f} m/s<br>JH: %{z:.3f} m<extra></extra>",
+  marker: {
+    size: 11,
+    symbol: "diamond",
+    line: { width: 2 }
+  }
+};
+
+const medianCmdTrace = {
+  type: "scatter3d",
+  mode: "lines",
+  name: "Median CMD = -0.31 m",
+  x: [-0.31, -0.31],
+  y: [-2.25, -0.65],
+  z: [0.18, 0.18],
+  line: {
+    dash: "dash",
+    width: 5
+  },
+  hovertemplate: "Median CMD = -0.31 m<extra></extra>"
+};
+
+const medianPbvTrace = {
+  type: "scatter3d",
+  mode: "lines",
+  name: "Median PBV = -1.3 m/s",
+  x: [-0.48, -0.12],
+  y: [-1.3, -1.3],
+  z: [0.18, 0.18],
+  line: {
+    dash: "dash",
+    width: 5
+  },
+  hovertemplate: "Median PBV = -1.3 m/s<extra></extra>"
+};
+
+const medianJhTrace = {
+  type: "scatter3d",
+  mode: "lines",
+  name: "Median JH = 0.34 m",
+  x: [-0.48, -0.12],
+  y: [-2.25, -2.25],
+  z: [0.34, 0.34],
+  line: {
+    dash: "dash",
+    width: 5
+  },
+  hovertemplate: "Median JH = 0.34 m<extra></extra>"
+};
+
+const layout = {
+  title: {
+    text: "CMJ Profile: Countermovement Depth × Peak Braking Velocity × Jump Height",
+    x: 0.02
+  },
+  autosize: true,
+  margin: { l: 0, r: 0, b: 0, t: 56 },
+  legend: { x: 0.02, y: 0.98 },
+  scene: {
+    xaxis: {
+      title: "Countermovement Depth (CMD) [m]",
+      range: [-0.48, -0.12],
+      zeroline: false
+    },
+    yaxis: {
+      title: "Peak Braking Velocity (PBV) [m/s]",
+      range: [-2.25, -0.65],
+      zeroline: false
+    },
+    zaxis: {
+      title: "Jump Height (JH) [m]",
+      range: [0.18, 0.62],
+      zeroline: false
+    },
+    camera: {
+      eye: { x: 1.5, y: 1.55, z: 1.15 }
+    }
+  }
+};
+
+const config = {
+  responsive: true,
+  displaylogo: false,
+  modeBarButtonsToRemove: ["lasso2d", "select2d"]
+};
+
+Plotly.newPlot(
+  "plot",
+  [refTrace, athleteTrace, medianCmdTrace, medianPbvTrace, medianJhTrace],
+  layout,
+  config
+);
+
+function updatePlot() {
+  const name = document.getElementById("athleteName").value || "Athlete";
+  const cmd = parseFloat(document.getElementById("cmd").value);
+  const pbv = parseFloat(document.getElementById("pbv").value);
+  const jh = parseFloat(document.getElementById("jh").value);
+
+  document.getElementById("cmdRange").value = cmd;
+  document.getElementById("pbvRange").value = pbv;
+  document.getElementById("jhRange").value = jh;
+
+  Plotly.restyle("plot", {
+    x: [[cmd]],
+    y: [[pbv]],
+    z: [[jh]],
+    text: [[name]]
+  }, [1]);
+
+  Plotly.relayout("plot", {
+    "title.text": `CMJ Profile: ${name}`
+  });
+}
+
+function bindPair(numberId, rangeId) {
+  const num = document.getElementById(numberId);
+  const rng = document.getElementById(rangeId);
+  num.addEventListener("input", updatePlot);
+  rng.addEventListener("input", () => {
+    num.value = rng.value;
+    updatePlot();
+  });
+}
+
+bindPair("cmd", "cmdRange");
+bindPair("pbv", "pbvRange");
+bindPair("jh", "jhRange");
+document.getElementById("athleteName").addEventListener("input", updatePlot);
+updatePlot();
+</script>
+</body>
+</html>
